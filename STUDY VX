@@ -1,0 +1,191 @@
+// ====================================================================
+// OfflineDrillEngine: プリントドリル風・無限問題生成＆解答エンジン
+// ====================================================================
+
+const OfflineDrillEngine = {
+  levelBaseHensachi: {
+    "basic": 50,   // 基礎固め
+    "test": 60,    // 定期テスト[ハイレベル]
+    "exam": 68     // 高校受験・偏差値68突破レベル
+  },
+
+  generate(grade, subject, level, format) {
+    if (subject === "数学") return this.genMath(grade, level, format);
+    if (subject === "英語") return this.genEnglish(grade, level, format);
+    return this.genKnowledge(grade, subject, level, format);
+  },
+
+  // 1. 数学：プリントドリル風の本格問題（途中式ポイント・模範解答付き）
+  genMath(grade, level, format) {
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const baseH = this.levelBaseHensachi[level];
+    let q = "", ans = "", exp = "", steps = [];
+
+    if (grade === "中1") {
+      if (level === "basic") {
+        const a = rand(-18, -3), b = rand(4, 15), c = rand(-12, -2);
+        const val = a - b + c;
+        q = `【正負の数の加減】次の計算をしなさい。\n\n   (${a}) - (+${b}) + (${c})`;
+        ans = String(val);
+        steps = [
+          `① カッコを外す： ${a} - ${b} - ${Math.abs(c)}`,
+          `② すべてマイナスの数なので、絶対値を足してマイナスをつける： -(${Math.abs(a)} + ${b} + ${Math.abs(c)})`,
+          `③ 答え： ${val}`
+        ];
+        exp = steps.join("\n");
+      } else if (level === "test") {
+        const x = rand(-5, 7);
+        const a = rand(2, 5), b = rand(-4, 4), c = rand(2, 4);
+        // a(x + b) = cx + d
+        const d = a * (x + b) - c * x;
+        q = `【1次方程式の応用】次の方程式を解きなさい。（数字のみ入力）\n\n   ${a}(x ${b >= 0 ? "+ " + b : "- " + Math.abs(b)}) = ${c}x ${d >= 0 ? "+ " + d : "- " + Math.abs(d)}`;
+        ans = String(x);
+        steps = [
+          `① 分配法則で左辺のカッコを外す： ${a}x ${a * b >= 0 ? "+ " + (a * b) : "- " + Math.abs(a * b)} = ${c}x ${d >= 0 ? "+ " + d : "- " + Math.abs(d)}`,
+          `② 文字の項を左辺、数の項を右辺に移項する： (${a} - ${c})x = ${d} - (${a * b})`,
+          `③ 整理して解く： ${a - c}x = ${d - a * b}  →  x = ${x}`
+        ];
+        exp = steps.join("\n");
+      } else {
+        // 偏差値68レベル：比例・反比例と図形の融合
+        const a = rand(2, 5), x = rand(2, 6);
+        const y = a * x;
+        const area = (x * y) / 2;
+        q = `【関数の応用・偏差値68特訓】\n関数 y = ${a}x のグラフ上に x座標が ${x} である点Aをとる。点Aからx軸に垂線ABを下ろすとき、△OABの面積を求めなさい。（Oは原点）`;
+        ans = String(area);
+        steps = [
+          `① 点Aのy座標を求める： y = ${a} × ${x} = ${y} より、点A(${x}, ${y})`,
+          `② 底辺OBの長さは ${x}、高さABの長さは ${y}`,
+          `③ 三角形の面積 ＝ 底辺 × 高さ ÷ 2 ＝ ${x} × ${y} ÷ 2 ＝ ${area}`
+        ];
+        exp = steps.join("\n");
+      }
+    } else if (grade === "中2") {
+      if (level === "basic") {
+        const a = rand(2, 5), b = rand(2, 6);
+        q = `【式の計算】次の単項式の乗法を計算しなさい。（例: 6x^2 のように入力）\n\n   ${a}x × (-${b}x)`;
+        ans = `-${a * b}x^2`;
+        exp = `係数どうし、文字どうしを掛けます。\n${a} × (-${b}) = -${a * b}、x × x = x² なので、答えは -${a * b}x² です。`;
+      } else if (level === "test") {
+        const x = rand(2, 6), y = rand(-4, -1);
+        const c1 = 2 * x + 3 * y;
+        const c2 = 3 * x - 2 * y;
+        q = `【連立方程式】次の連立方程式を解き、x の値を求めなさい。\n\n   ① 2x + 3y = ${c1}\n   ② 3x - 2y = ${c2}`;
+        ans = String(x);
+        exp = `①×2 ＋ ②×3 で y を消去します。\n(4x + 6y) + (9x - 6y) = ${c1 * 2} + ${c2 * 3}\n13x = ${c1 * 2 + c2 * 3}  →  x = ${x}（ちなみに y = ${y}）`;
+      } else {
+        const p = rand(2, 5), qVal = rand(3, 8);
+        const sumAngle = 180 - (p * 10 + qVal * 10);
+        q = `【図形の証明・角度応用】\n△ABCにおいて、∠A = ${p * 10}° である。∠Bの二等分線と∠Cの二等分線の交点をPとするとき、∠BPCの大きさを求めなさい。（数字のみ）`;
+        const ansAngle = 90 + (p * 10) / 2;
+        ans = String(ansAngle);
+        exp = `【偏差値68の重要公式】\n三角形の内角の二等分線どうしが作る角 ∠BPC は、必ず「90° + (∠A ÷ 2)」になります。\n90 + (${p * 10} ÷ 2) = 90 + ${(p * 10) / 2} = ${ansAngle}° です。`;
+      }
+    } else {
+      // 中3
+      if (level === "basic") {
+        const a = rand(3, 9);
+        q = `【因数分解】次の式を因数分解しなさい。（例: (x+3)(x-3) のように空白なしで入力）\n\n   x² - ${a * a}`;
+        ans = `(x+${a})(x-${a})`;
+        exp = `2乗 - 2乗 の公式「a² - b² = (a+b)(a-b)」を使います。\n${a * a} = ${a}² なので、(x+${a})(x-${a}) になります。`;
+      } else if (level === "test") {
+        const a = rand(2, 5), b = rand(2, 5);
+        const sum = a + b, prod = a * b;
+        q = `【2次方程式】次の2次方程式の解のうち、大きい方の数を答えなさい。\n\n   x² - ${sum}x + ${prod} = 0`;
+        const big = Math.max(a, b);
+        ans = String(big);
+        exp = `左辺を因数分解すると (x - ${a})(x - ${b}) = 0 となります。\nよって解は x = ${a}, ${b} となり、大きい方は ${big} です。`;
+      } else {
+        // 偏差値68：二次関数と相似・三平方
+        const a = rand(1, 3);
+        const x1 = -2, x2 = 4;
+        const slope = a * (x1 + x2);
+        const intercept = -a * x1 * x2;
+        q = `【2次関数と直線の融合・入試必出】\n放物線 y = ${a === 1 ? "" : a}x² 上に、x座標が ${x1} である点Aと、x座標が ${x2} である点Bがある。2点A, Bを通る直線の切片（y軸との交点のy座標）を求めなさい。`;
+        ans = String(intercept);
+        exp = `【偏差値68の裏ワザ公式】\n放物線 y = ax² 上の2点(x座標が p, q)を通る直線の切片は、必ず「-apq」になります！\n- (${a}) × (${x1}) × (${x2}) = ${intercept} となります。`;
+      }
+    }
+
+    return this.buildObj(q, ans, exp, format, baseH);
+  },
+
+  // 2. 英語：文法・長文読解ポイント・並べ替えドリル
+  genEnglish(grade, level, format) {
+    const db = {
+      "中1": [
+        { q: "【三単現の疑問文】次の日本文に合う英語を1語入れなさい。\n「あなたの兄は英語を話しますか？」\n(     ) your brother speak English?", a: "Does", d: ["Do", "Is", "Are"], e: "主語が your brother（三人称・単数）で、一般動詞 speak があるので Does を先頭に置きます。", h: 52 },
+        { q: "【現在進行形】次の英文の（ ）に適切な語を入れなさい。\n「ケンは今、手紙を書いています。」\nKen is (     ) a letter now.", a: "writing", d: ["write", "writes", "wrote"], e: "write のように e で終わる動詞に ing をつけるときは、最後の e を取って writing にします。", h: 56 },
+        { q: "【偏差値68・疑問詞＋不定詞/代名詞応用】\n「これらのバッグのうち、どれがあなたのものですか？」\n(     ) of these bags is yours?", a: "Which", d: ["What", "Who", "Whose"], e: "「〜のうちどれ（どちら）」と選択を尋ねるときは Which of 〜 を使います。", h: 66 }
+      ],
+      "中2": [
+        { q: "【不定詞の副詞的用法】\n「私はテニスをするために公園へ行きました。」\nI went to the park (     ) play tennis.", a: "to", d: ["for", "at", "in"], e: "「〜するために（目的）」を表すときは、to + 動詞の原形（不定詞）を使います。", h: 54 },
+        { q: "【比較級・最上級】\n「日本で一番高い山は富士山です。」\nMt. Fuji is the (     ) mountain in Japan.", a: "highest", d: ["high", "higher", "most high"], e: "「一番〜」は the + 形容詞のest（最上級）を使います。", h: 58 },
+        { q: "【偏差値68・受け身と助動詞の融合】\n「この部屋は毎日掃除されなければなりません。」\nThis room must be (     ) every day.", a: "cleaned", d: ["clean", "cleaning", "cleans"], e: "助動詞 must の後ろは動詞の原形（be）、その後に過去分詞（cleaned）を続けて受け身を作ります。", h: 68 }
+      ],
+      "中3": [
+        { q: "【現在完了（経験）】\n「あなたは今までに外国へ行ったことがありますか？」\nHave you (     ) been to a foreign country?", a: "ever", d: ["never", "just", "yet"], e: "疑問文で「今までに〜したことがありますか」と経験を聞くときは ever を使います。", h: 58 },
+        { q: "【分詞の後置修飾】\n「ケンによって書かれたその本はとても有名です。」\nThe book (     ) by Ken is very famous.", a: "written", d: ["wrote", "writing", "writes"], e: "「〜された（受け身）」の意味で後ろから名詞を修飾するときは過去分詞（written）を使います。", h: 64 },
+        { q: "【偏差値68・関係代名詞＋前置詞の応用】\n「私が昨日話した少年は私のいとこです。」\nThe boy (     ) I talked to yesterday is my cousin.", a: "whom", d: ["which", "whose", "what"], e: "人を表す先行詞 The boy が目的格になる関係代名詞は who / whom / that（または省略）です。", h: 69 }
+      ]
+    };
+
+    const list = db[grade];
+    const item = list[Math.floor(Math.random() * list.length)];
+    const hScore = item.h + (level === "exam" ? 4 : level === "basic" ? -4 : 0);
+    return this.buildObj(item.q, item.a, item.e, format, hScore, item.d);
+  },
+
+  // 3. 国語・理科・社会：重要単元ドリル
+  genKnowledge(grade, subject, level, format) {
+    const db = {
+      "国語": [
+        { q: "【古典・歴史的仮名遣い】次の古文の言葉の読みを現代仮名遣い（ひらがな）で答えなさい。\n「をかし」", a: "おかし", d: ["をかし", "わかし", "おがし"], e: "歴史的仮名遣いの「ゐ・ゑ・を」は、現代仮名遣いでは「い・え・お」と読みます。", h: 54 },
+        { q: "【文法・品詞の識別】次の文の「ない」の品詞を答えなさい。\n「きょうは宿題が【ない】。」", a: "形容詞", d: ["助動詞", "動詞", "副詞"], e: "直前に「が」を入れて「〜がない」と言える場合は、存在しないことを表す「形容詞」の「ない」です（偏差値65頻出！）。", h: 65 },
+        { q: "【四字熟語】「自分の言ったことと行動が一致していること」を表す四字熟語を漢字4文字で答えなさい。", a: "言行一致", d: ["以心伝心", "自画自賛", "試行錯誤"], e: "「言行一致（げんこういっち）」は言葉と行動が矛盾しないことを表します。", h: 58 }
+      ],
+      "理科": [
+        { q: "【化学・質量保存の法則】\n炭酸水素ナトリウムにうすい塩酸を加えると気体が発生する。密閉していない容器で反応させると、全体の質量はどうなりますか？（「増える」「減る」「変わらない」から回答）", a: "減る", d: ["増える", "変わらない", "2倍になる"], e: "発生した二酸化炭素が空気中に逃げていくため、その気体の質量分だけ全体の質量は「減る」ことになります。", h: 58 },
+        { q: "【物理・オームの法則】\n20Ωの電熱線に 6V の電圧を加えたとき、流れる電流は何A（アンペア）ですか？（数字のみ）", a: "0.3", d: ["3.3", "120", "0.03"], e: "電流(A) ＝ 電圧(V) ÷ 抵抗(Ω) ＝ 6 ÷ 20 ＝ 0.3A です。", h: 56 },
+        { q: "【地学・湿度計算（偏差値68特訓）】\n気温20℃の飽和水蒸気量が 17.3g/m³ であるとき、1m³の空気中に 8.65g の水蒸気が含まれている。この空気の湿度は何％ですか？（数字のみ）", a: "50", d: ["25", "75", "86.5"], e: "湿度(%) ＝ (実際の水蒸気量 ÷ 飽和水蒸気量) × 100 ＝ (8.65 ÷ 17.3) × 100 ＝ 50% です。", h: 67 }
+      ],
+      "社会": [
+        { q: "【歴史・江戸の改革】\n18世紀後半、株仲間を奨励し、長崎貿易を拡大して商業を重視する政策を行った老中は誰ですか？（漢字4文字）", a: "田沼意次", d: ["松平定信", "水野忠邦", "徳川吉宗"], e: "田沼意次は重商主義的な政策をとりましたが、賄賂（わいろ）政治が批判されて失脚しました。", h: 58 },
+        { q: "【地理・時差計算（偏差値68特訓）】\n日本（東経135度）が12月15日の午前10時のとき、イギリスのロンドン（経度0度）は何日の何時ですか？（例: 12月15日午前1時 のように回答）", a: "12月15日午前1時", d: ["12月15日午後7時", "12月14日午後7時", "12月15日午前2時"], e: "経度15度ごとに1時間の時差があります。135 ÷ 15 = 9時間。ロンドンは日本より9時間遅れているので、午前10時 - 9時間 = 12月15日午前1時です。", h: 68 },
+        { q: "【公民・三権分立】\n内閣が衆議院を解散させることができるのに対し、衆議院が内閣に対して行うことができる決議を何といいますか？（漢字6文字）", a: "内閣不信任決議", d: ["弾劾裁判決議", "違憲立法審査", "国政調査決議"], e: "衆議院で「内閣不信任決議」が可決されると、内閣は10日以内に衆議院を解散するか、総辞職しなければなりません。", h: 62 }
+      ]
+    };
+
+    const list = db[subject];
+    const item = list[Math.floor(Math.random() * list.length)];
+    const hScore = item.h + (level === "exam" ? 3 : level === "basic" ? -4 : 0);
+    return this.buildObj(item.q, item.a, item.e, format, hScore, item.d);
+  },
+
+  buildObj(question, answer, explanation, format, difficultyHensachi, dummyChoices = null) {
+    let choices = [];
+    if (format === "choice") {
+      if (dummyChoices) {
+        choices = [answer, ...dummyChoices];
+      } else {
+        const num = parseFloat(answer);
+        if (!isNaN(num)) {
+          choices = [answer, String(num + 2), String(num - 3), String(num === 0 ? 1 : -num)];
+        } else {
+          choices = [answer, answer + "x", "2" + answer, "解なし"];
+        }
+      }
+      choices = [...new Set(choices)].sort(() => Math.random() - 0.5);
+    }
+
+    return {
+      question,
+      answer,
+      choices,
+      answerIndex: choices.indexOf(answer),
+      explanation,
+      difficultyHensachi,
+      format
+    };
+  }
+};
